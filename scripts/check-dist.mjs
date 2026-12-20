@@ -19,7 +19,7 @@ function walk(dir) {
 const files = walk(DIST);
 // 검색엔진 소유 확인 파일(google*.html)은 페이지가 아니다. 내용은 구글이 준 한 줄 그대로여야 한다.
 const isVerification = (f) => /\/google[0-9a-f]+\.html$/.test(f);
-const pages = files.filter((f) => f.endsWith('.html') && !f.endsWith('spa.html') && !isVerification(f));
+const pages = files.filter((f) => f.endsWith('.html') && !f.endsWith('spa.html') && !f.endsWith('404.html') && !isVerification(f));
 if (!pages.length) fail('dist', '사전 렌더링된 HTML이 없다');
 
 // 회수 가능성(REVIEW 6): title, description, canonical, H1 하나, 첫 문단.
@@ -178,6 +178,7 @@ for (const m of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) {
 }
 if (!/Sitemap: \S+\/sitemap\.xml/.test(readFileSync(join(DIST, 'robots.txt'), 'utf-8'))) fail('robots.txt', '사이트맵 주소 없음');
 if (!/noindex/.test(readFileSync(join(DIST, 'spa.html'), 'utf-8'))) fail('spa.html', 'noindex 없음');
+if (!existsSync(join(DIST, '404.html')) || !/noindex/.test(readFileSync(join(DIST, '404.html'), 'utf-8'))) fail('404.html', '없거나 noindex 없음');
 
 // 개인정보·비밀 키(REVIEW 1·2): 배포물 어디에도 없어야 한다.
 // 공개 데이터는 HTML 스냅샷에만 들어간다. 압축된 라이브러리 JS의 숫자열은 오탐이라 전화번호 검사에서 뺀다.

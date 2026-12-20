@@ -35,6 +35,7 @@
 ## 6. 메타
 - `og:type`(상세 `article`, 나머지 `website`), `og:title`, `og:description`, `og:url`을 둔다. 링크 공유 미리보기에도 쓰인다.
 - 토큰 수 메타처럼 표준이 아닌 태그는 두지 않는다.
+- 사전 렌더링한 경로만 200으로 답한다. 비공개로 돌린 증거처럼 HTML이 없는 경로는 404로 답한다. 본문은 noindex SPA 셸이라 브라우저에서는 앱이 그 경로를 그린다. `/admin`만 SPA 셸을 200으로 받는다(2026-12-20, Search Console "noindex로 제외됨" 알림 대응).
 
 ## 7. 주기 점검
 - GitHub Actions 작업 하나를 주 1회와 수동 실행으로 돌린다. 대상은 운영 사이트다.
