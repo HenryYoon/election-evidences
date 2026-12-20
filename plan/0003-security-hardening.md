@@ -80,5 +80,5 @@
 - 공급망 대기: 잠금 파일을 `npm@11.21.1 install --before=2026-12-06`으로 다시 만들었다. 모든 판이 배포 14일 이상이다.
 - npm 10.9.9는 vitest 4의 선택 피어를 풀다가 `Cannot read properties of null (reading 'edgesOut')`로 멈춘다. 잠금 파일만 npm 11로 만들고, CI의 `npm ci`(npm 10)는 그대로 통과한다.
 - 코드 변경: `StaticRouter`를 `react-router-dom`에서 가져온다(7에서 `/server` 경로 삭제).
-- e2e 대기 조건 수정: 라우터 7은 이동을 `startTransition`으로 반영한다. 언어 토글 검사의 `/\/about$/`는 `/en/about`에도 맞아서 이동 전에 `lang`을 읽었다. 경로를 정확히 기다리고 `lang` 갱신을 기다린 뒤 같은 값을 검사한다.
+- e2e 대기 조건 수정: 라우터 7은 이동을 `startTransition`으로 반영한다. 언어 토글 검사의 `/\/about$/`는 `/en/about`에도 맞아서 이동 전에 `lang`을 읽었다. 경로를 정확히 기다리고 `lang` 갱신을 기다린 뒤 같은 값을 검사한다. 상세로 이동한 뒤 `title` 검사도 같은 이유로 CI에서 실패해서 `title` 갱신을 기다린다.
 - 확인: `npm audit` 0건, 빌드, 단위 테스트 87개, `check:dist`, e2e, 장부 지도 보기(캔버스, 마커, 마커 클릭 이동).

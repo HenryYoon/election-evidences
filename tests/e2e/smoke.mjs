@@ -165,6 +165,8 @@ try {
   await q.goto(`${B}/records`, { waitUntil: 'load' });
   await q.locator('.ledger-row a').first().click();
   await q.waitForURL(/\/e\/ev-901$/);
+  // react-router 7은 이동을 startTransition으로 반영하므로 head 갱신을 기다린다.
+  await q.waitForFunction(() => document.title.startsWith('테스트 투표소'), null, { timeout: 3000 }).catch(() => {});
   if (!(await q.title()).startsWith('테스트 투표소')) failures.push(`내비게이션 뒤 title 미갱신: ${await q.title()}`);
   await browser.close();
 } finally {
