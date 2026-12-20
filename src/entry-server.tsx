@@ -1,7 +1,7 @@
 // 사전 렌더링용 서버 엔트리. `scripts/prerender.mjs`가 빌드 결과를 불러 쓴다.
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
+import { StaticRouter } from 'react-router-dom';
 import App from './App';
 import { SnapshotProvider, snapshotScript, snapshotRefScript } from './lib/snapshot';
 import type { Dataset } from './lib/data';
