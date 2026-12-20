@@ -125,11 +125,12 @@ async function main() {
     throw new Error('dist/index.html에 <!--app-head--> 또는 <!--app-html--> 자리표시가 없다.');
   }
 
-  // /admin과 빌드 뒤에 생긴 경로용 SPA 셸. 색인하지 않는다.
-  writeFileSync(
-    join(DIST, 'spa.html'),
-    template.replace('<!--app-head-->', '<meta name="robots" content="noindex" />').replace('<!--app-html-->', '')
-  );
+  // /admin용 SPA 셸. 색인하지 않는다.
+  // 같은 셸을 404.html로도 쓴다. 비공개로 돌린 증거나 빌드 뒤에 생긴 경로는 404 상태로 나가고,
+  // 브라우저에서는 앱이 그 경로를 그린다(0002 명세 6장).
+  const shell = template.replace('<!--app-head-->', '<meta name="robots" content="noindex" />').replace('<!--app-html-->', '');
+  writeFileSync(join(DIST, 'spa.html'), shell);
+  writeFileSync(join(DIST, '404.html'), shell);
 
   const ds = await loadDataset(server, env);
   const paths = server.prerenderPaths(ds);

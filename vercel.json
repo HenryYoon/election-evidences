@@ -25,7 +25,11 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|geo/|api/|.*\\..*).*)",
+      "source": "/admin",
+      "destination": "/spa"
+    },
+    {
+      "source": "/admin/:path*",
       "destination": "/spa"
     }
   ],
