@@ -63,3 +63,22 @@
 - 운영 번들: 4건, 지난 점검과 같다(maplibre-gl XSS 정제기, react-router). 쓰지 않는 기능이라 닿지 않는다.
 - 개발 도구: 11건(vitest, vite 개발 서버, esbuild 개발 서버, postcss, browserslist, nanoid 등). 배포물에는 들어가지 않는다.
 - `npm audit fix`(메이저 변경 없음)로 5건을 줄일 수 있지만 올라가는 판 일부가 배포된 지 0~6일이다(baseline-browser-mapping 2.11.33은 당일). 공급망 웜이 새 판으로 퍼진 전례가 있어 7일 뒤(2026-11-01 이후)에 적용한다.
+
+## 2026-12-20 의존성 업그레이드(npm audit 0건)
+운영자 지시: 보안 취약점을 찾으면 자동으로 패치한다.
+
+| 패키지 | 전 | 후 | 이유 |
+|---|---|---|---|
+| `maplibre-gl` | 4.7.1 | 5.24.1(고정) | critical XSS 정제기 우회. 5.24.1부터 고쳐짐. 5.24.2는 배포 6일째라 쓰지 않는다 |
+| `react-map-gl` | 7.1.9 | 8.1.3 | 7.x는 maplibre-gl 5를 받지 않는다. `react-map-gl/maplibre` 경로는 그대로다 |
+| `react-router-dom` | 6.30.6 | 7.18.x | 역슬래시·탭 문자 열린 리디렉션, `matchPath` ReDoS. 7.18.3부터 고쳐짐 |
+| `vite` | 5.4 | 6.4.6 | 개발 서버 원격 코드 실행 등. 6.4.6부터 고쳐짐 |
+| `vitest` | 2.1 | 4.1.12 | UI 서버 파일 읽기, tinypool 프로토타입 오염 |
+| `@vitejs/plugin-react` | 4.3 | 5.x | vite 6 지원 |
+
+- 판단: 운영 번들의 두 항목은 이 사이트에서 닿지 않는다(지도 저작권 표기는 고정 문자열, 링크는 고정 경로). 그래도 쌓이지 않게 올린다.
+- 공급망 대기: 잠금 파일을 `npm@11.21.1 install --before=2026-12-06`으로 다시 만들었다. 모든 판이 배포 14일 이상이다.
+- npm 10.9.9는 vitest 4의 선택 피어를 풀다가 `Cannot read properties of null (reading 'edgesOut')`로 멈춘다. 잠금 파일만 npm 11로 만들고, CI의 `npm ci`(npm 10)는 그대로 통과한다.
+- 코드 변경: `StaticRouter`를 `react-router-dom`에서 가져온다(7에서 `/server` 경로 삭제).
+- e2e 대기 조건 수정: 라우터 7은 이동을 `startTransition`으로 반영한다. 언어 토글 검사의 `/\/about$/`는 `/en/about`에도 맞아서 이동 전에 `lang`을 읽었다. 경로를 정확히 기다리고 `lang` 갱신을 기다린 뒤 같은 값을 검사한다.
+- 확인: `npm audit` 0건, 빌드, 단위 테스트 87개, `check:dist`, e2e, 장부 지도 보기(캔버스, 마커, 마커 클릭 이동).

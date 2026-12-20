@@ -120,10 +120,14 @@ try {
   await l.goto(`${B}/about`, { waitUntil: 'load' });
   await l.getByRole('link', { name: 'EN', exact: true }).click();
   await l.waitForURL(/\/en\/about$/);
+  await l.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 3000 }).catch(() => {});
   if ((await l.locator('h1').innerText()) !== 'About') failures.push('영어 소개 H1이 다르다');
   if ((await l.evaluate(() => document.documentElement.lang)) !== 'en') failures.push('영어 페이지 html lang이 en이 아니다');
   await l.getByRole('link', { name: '한국어', exact: true }).click();
-  await l.waitForURL(/\/about$/);
+  // /\/about$/는 /en/about에도 맞으므로 한국어 경로를 정확히 기다린다.
+  // react-router 7은 이동을 startTransition으로 반영하므로 lang 갱신도 기다린다.
+  await l.waitForURL((u) => u.pathname === '/about');
+  await l.waitForFunction(() => document.documentElement.lang === 'ko', null, { timeout: 3000 }).catch(() => {});
   if ((await l.evaluate(() => document.documentElement.lang)) !== 'ko') failures.push('한국어로 돌아와도 html lang이 ko가 아니다');
   await l.goto(`${B}/records`, { waitUntil: 'load' });
   await l.getByRole('link', { name: 'EN', exact: true }).click();
